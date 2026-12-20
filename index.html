@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CipherLab | Double Columnar Transposition Cipher</title>
+  <meta name="description" content="CipherLab: an interactive learning platform for the Double Columnar Transposition Cipher." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============ NAVIGATION ============ -->
+<header class="nav">
+  <a class="brand" href="#home"><i data-lucide="shield-half"></i> CipherLab</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+  <nav id="navLinks" class="nav-links">
+    <a href="#about">About</a>
+    <a href="#encrypt">Encrypt</a>
+    <a href="#decrypt">Decrypt</a>
+    <a href="#visualize">Visualize</a>
+    <a href="#keys">Keys</a>
+    <a href="#security">Security</a>
+    <a href="#applications">Uses</a>
+    <a href="#practice">Practice</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#viva">Viva</a>
+    <a href="#tests">Tests</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 1. HOME ============ -->
+<section id="home" class="hero">
+  <div class="hero-text">
+    <h1>CipherLab</h1>
+    <p class="subtitle">Double Columnar Transposition Cipher: an interactive cryptography learning platform.</p>
+    <p class="lead">A transposition cipher never changes your letters. It only shuffles their positions. Do that shuffle twice with two different keys and the pattern becomes much harder to spot. Try it, watch every matrix, and learn exactly why it works and why it is no longer safe.</p>
+    <div class="btn-row">
+      <a class="btn primary" href="#about">Explore cipher</a>
+      <a class="btn" href="#encrypt">Try encryption</a>
+      <a class="btn ghost" href="#visualize">Learn the algorithm</a>
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true" id="heroGrid"></div>
+</section>
+
+<section class="section">
+  <h2>Project highlights</h2>
+  <div class="grid cols-3">
+    <div class="card"><i data-lucide="lock-keyhole"></i><h3>Encrypt and decrypt</h3><p>Full step-by-step matrices for both directions, including uneven last rows.</p></div>
+    <div class="card"><i data-lucide="play-circle"></i><h3>Visual walkthrough</h3><p>Move through every stage with Next and Previous and watch columns being read in key order.</p></div>
+    <div class="card"><i data-lucide="flask-conical"></i><h3>Tested in the browser</h3><p>A built-in test runner checks that decrypt(encrypt(text)) returns the exact original.</p></div>
+    <div class="card"><i data-lucide="swords"></i><h3>Attacks explained</h3><p>Brute force, frequency analysis, known and chosen plaintext, and structural analysis.</p></div>
+    <div class="card"><i data-lucide="graduation-cap"></i><h3>Quiz and viva</h3><p>20 multiple-choice questions and 25 viva questions with simple answers.</p></div>
+    <div class="card"><i data-lucide="wifi-off"></i><h3>100% local</h3><p>Nothing is sent anywhere. All processing happens in your browser.</p></div>
+  </div>
+  <h3 class="mt">Why transposition ciphers matter</h3>
+  <p>Transposition is one of the two basic building blocks of cryptography, the other being substitution. Modern ciphers such as AES combine both ideas (Shannon called them confusion and diffusion). Understanding transposition makes it easier to understand how modern block ciphers are designed.</p>
+</section>
+
+<!-- ============ 2. ABOUT ============ -->
+<section id="about" class="section">
+  <h2>About the cipher</h2>
+  <div class="grid cols-2">
+    <div class="card"><h3>What is a transposition cipher?</h3><p>A cipher that rearranges the <b>positions</b> of the plaintext characters without changing the characters themselves. "HELLO" might become "LHOEL". Same letters, new order.</p></div>
+    <div class="card"><h3>What is a columnar transposition?</h3><p>You write the message in rows under a keyword, then read the columns in the alphabetical order of the keyword letters. The keyword decides which column is read first, second, and so on.</p></div>
+    <div class="card"><h3>What makes it "double"?</h3><p>The output of the first columnar transposition is used as the input of a second one, usually with a different key. Two shuffles combine into one much more complicated shuffle.</p></div>
+    <div class="card"><h3>Historical background</h3><p>Transposition ciphers were used by hand for centuries. Historical sources describe double transposition in military use during World War I and in WWII field cipher systems, where it was considered one of the stronger pencil-and-paper methods.</p></div>
+  </div>
+  <h3 class="mt">Basic terminology</h3>
+  <div class="table-wrap"><table class="tbl">
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>Plaintext</td><td>The original readable message.</td></tr>
+    <tr><td>Ciphertext</td><td>The scrambled output.</td></tr>
+    <tr><td>Key</td><td>A word (letters only here). Its length sets the number of columns and its letters set the reading order.</td></tr>
+    <tr><td>Matrix / grid</td><td>The rows and columns the text is written into.</td></tr>
+    <tr><td>Dash padding</td><td>Dash characters added to complete the final utilized row; the artificial padding count is recorded for decryption.</td></tr>
+    <tr><td>Permutation</td><td>A rearrangement of positions. Transposition is a permutation of character positions.</td></tr>
+  </table></div>
+  <h3 class="mt">Substitution vs transposition</h3>
+  <div class="table-wrap"><table class="tbl">
+    <tr><th></th><th>Substitution</th><th>Transposition</th></tr>
+    <tr><td>What changes</td><td>The letters themselves</td><td>The positions of the letters</td></tr>
+    <tr><td>Letter frequencies</td><td>Hidden or changed</td><td>Exactly the same as the plaintext</td></tr>
+    <tr><td>Example</td><td>Caesar: A becomes D</td><td>Columnar: HELLO becomes LHOEL</td></tr>
+    <tr><td>Main weakness</td><td>Frequency analysis</td><td>Anagram-style position solving</td></tr>
+  </table></div>
+  <h3 class="mt">Mathematical foundation</h3>
+  <p>For a message of length <b>n</b> there are <b>n!</b> possible rearrangements. A columnar transposition with a key of length <b>k</b> uses only a tiny part of those: at most <b>k!</b> different column orders. Encryption is a permutation <b>P</b> of positions, and decryption is its inverse <b>P<sup>-1</sup></b>. Double transposition applies <b>P<sub>2</sub> after P<sub>1</sub></b>, which is another permutation (their composition). For a fixed message length, the whole cipher is therefore one fixed permutation. This fact is important for the attacks section.</p>
+  <h3 class="mt">Conventions used in this project</h3>
+  <ul class="list">
+    <li><b>Key ranking:</b> letters are ranked A to Z. For duplicate letters, the left-most copy gets the smaller rank.</li>
+    <li><b>Dash-based project variant:</b> spaces become visible dashes, every utilized row is completed with dashes, and separate padding metadata makes exact decryption possible. This is a custom educational variant, not a claim about the standard historical convention.</li>
+  </ul>
+</section>
+
+<!-- ============ 3. ENCRYPTION LAB ============ -->
+<section id="encrypt" class="section">
+  <h2>Encryption lab</h2>
+  <div class="card">
+    <label for="encText">Plaintext message</label>
+    <textarea id="encText" rows="3" placeholder="Type your message, e.g. MEET ME AT THE LIBRARY AT 9PM!"></textarea>
+    <div class="row2">
+      <div><label for="encKey1">First key (letters only)</label><input id="encKey1" type="text" value="ZEBRA" placeholder="ZEBRA" autocomplete="off" /></div>
+      <div><label for="encKey2">Second key (letters only)</label><input id="encKey2" type="text" value="SECURITY" placeholder="SECURITY" autocomplete="off" /></div>
+      <div><label for="encMode">Encryption method</label>
+        <select id="encMode"><option value="dash">Dash-based double columnar transposition</option></select></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="encBtn">Encrypt</button>
+      <button class="btn" id="encExample">Load example</button>
+      <button class="btn ghost" id="encClear">Clear</button>
+    </div>
+    <div id="encError" class="error" role="alert"></div>
+  </div>
+  <div id="encOutput"></div>
+  <div class="card note">
+    <h3>How this lab handles special cases</h3>
+    <ul class="list">
+      <li><b>Spaces:</b> every original space is displayed as a dash (-) before transposition.</li>
+      <li><b>Row completion:</b> every started row is completed with dashes. Padding counts are stored separately so decryption can remove only artificial padding.</li>
+      <li><b>Recovery:</b> original word-separator dashes are restored to spaces after both transpositions are reversed.</li>
+      <li><b>Duplicate letters in a key:</b> the left-most copy is read first (BANANA gives ranks 4,1,5,2,6,3).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 4. DECRYPTION LAB ============ -->
+<section id="decrypt" class="section">
+  <h2>Decryption lab</h2>
+  <div class="card">
+    <label for="decText">Ciphertext</label>
+    <textarea id="decText" rows="3" placeholder="Paste the ciphertext here"></textarea>
+    <label for="decMetadata">Padding metadata (paste from the complete cipher package, if decrypting manually)</label>
+    <textarea id="decMetadata" rows="3" placeholder='{"format":"CipherLab-Dash-v1", ...}'></textarea>
+    <div class="row2">
+      <div><label for="decKey1">First key</label><input id="decKey1" type="text" value="ZEBRA" placeholder="ZEBRA" autocomplete="off" /></div>
+      <div><label for="decKey2">Second key</label><input id="decKey2" type="text" value="SECURITY" placeholder="SECURITY" autocomplete="off" /></div>
+      <div><label for="decMode">Decryption method</label>
+        <select id="decMode"><option value="dash">Dash-based (metadata required)</option></select></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="decBtn">Decrypt</button>
+      <button class="btn" id="decFromEnc">Use last encryption</button>
+      <button class="btn ghost" id="decClear">Clear</button>
+    </div>
+    <div id="decError" class="error" role="alert"></div>
+  </div>
+  <div id="decOutput"></div>
+  <div class="card note">
+    <h3>Why decryption works</h3>
+    <p>The cipher package records the artificial dash-padding count for each transposition. Decryption reverses the second key first, removes only its recorded padding, then reverses the first key and removes its recorded padding. Original separator dashes are kept and converted back into spaces at the end. For manual decryption, use the complete cipher package or provide its metadata.</p>
+  </div>
+</section>
+
+<!-- ============ 5. VISUALIZATION ============ -->
+<section id="visualize" class="section">
+  <h2>Interactive algorithm visualization</h2>
+  <div class="card">
+    <div class="row2">
+      <div><label for="vizText">Message</label><input id="vizText" type="text" value="WE ARE DISCOVERED" /></div>
+      <div><label for="vizKey1">First key</label><input id="vizKey1" type="text" value="ZEBRA" /></div>
+      <div><label for="vizKey2">Second key</label><input id="vizKey2" type="text" value="CAT" /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="vizPrev">Previous</button>
+      <button class="btn primary" id="vizNext">Next</button>
+      <button class="btn ghost" id="vizPlay">Animate column reading</button>
+      <span class="step-count" id="vizCount"></span>
+    </div>
+    <div id="vizError" class="error" role="alert"></div>
+  </div>
+  <div class="card" id="vizStage"></div>
+</section>
+
+<!-- ============ 6. KEY ANALYSIS ============ -->
+<section id="keys" class="section">
+  <h2>Key analysis</h2>
+  <p>The key does two jobs: its <b>length</b> is the number of columns, and its <b>letters</b> decide the order in which columns are read.</p>
+  <div class="card">
+    <div class="row2">
+      <div><label for="keyInput">Try a key</label><input id="keyInput" type="text" value="ZEBRA" autocomplete="off" /></div>
+      <div><label for="keyMsgLen">Message length (characters)</label><input id="keyMsgLen" type="number" min="1" value="17" /></div>
+    </div>
+    <div id="keyError" class="error" role="alert"></div>
+    <div id="keyOutput"></div>
+  </div>
+  <div class="grid cols-2">
+    <div class="card"><h3>Ranking rule</h3><p>1. Sort the letters alphabetically. 2. If a letter repeats, the left one comes first. 3. Number them 1, 2, 3 ... 4. Read the column with rank 1 first.</p><p>ZEBRA: A=1 (column 5), B=2 (column 3), E=3 (column 2), R=4 (column 4), Z=5 (column 1). Read order: 5, 3, 2, 4, 1.</p></div>
+    <div class="card"><h3>Duplicates: BANANA</h3><p>A appears at columns 2, 4 and 6, so they get ranks 1, 2, 3 from left to right. B gets 4, and N (columns 3 and 5) gets 5 and 6. Ranks by column: 4, 1, 5, 2, 6, 3.</p></div>
+    <div class="card"><h3>Effect of key length</h3><p>Longer key means more columns and fewer rows. A key of length <b>k</b> allows up to <b>k!</b> orders (5! = 120, 8! = 40,320, 12! = 479,001,600). If the key is longer than the message, each column holds at most one character and the cipher is one simple shuffle.</p></div>
+    <div class="card"><h3>Good key habits</h3><p>Use long keys that are not dictionary words, avoid repeated letters, and use two unrelated keys. Using the same key twice makes the second shuffle weaker than an independent one.</p></div>
+  </div>
+</section>
+
+<!-- ============ 7. SECURITY ============ -->
+<section id="security" class="section">
+  <h2>Security analysis</h2>
+  <div class="card warn"><b>Important:</b> Double Columnar Transposition is historically and educationally interesting, but it is <b>NOT secure</b> for modern sensitive communications. Never use it to protect real passwords, messages or data.</div>
+
+  <h3 class="mt">Limitations</h3>
+  <ul class="list">
+    <li>It preserves the original characters. Only positions change, so the letter counts are identical to the plaintext.</li>
+    <li>It leaks the message length and the character frequencies.</li>
+    <li>Short or predictable keys (words, names, dates) weaken it a lot.</li>
+    <li>It is vulnerable to cryptanalysis, especially when messages share the same length and keys.</li>
+    <li>It gives no authentication or integrity. An attacker can swap or flip ciphertext parts and you cannot detect it. Modern authenticated encryption does.</li>
+  </ul>
+
+  <h3 class="mt">Attacks</h3>
+  <div class="grid cols-2">
+    <div class="card"><h3>1. Brute-force attack</h3>
+      <p><b>What:</b> try every possible key. <b>How:</b> for each candidate column order, decrypt and check whether the result looks like language. <b>Why it works here:</b> only the column permutation matters, so the key space is small. Two keys of 8 columns give at most (8!)<sup>2</sup> = 1,625,702,400 combinations, which a normal computer can search quickly.</p>
+      <p><b>Example:</b> a 5-column key has only 120 orders; checking them takes a fraction of a second.</p></div>
+    <div class="card"><h3>2. Frequency analysis</h3>
+      <p><b>What:</b> counting how often each letter appears. <b>How:</b> a transposition keeps the plaintext frequencies, so the ciphertext shows the normal language pattern (lots of E, T, A in English). <b>Real value:</b> it tells the attacker that this is a transposition, not a substitution. It does <b>not</b> reveal the column order by itself; to recover the order the attacker needs other information, such as likely word fragments and letter pairs.</p></div>
+    <div class="card"><h3>3. Known-plaintext attack</h3>
+      <p><b>What:</b> the attacker has some plaintext and its ciphertext. <b>How:</b> matching characters shows where letters moved. <b>Why it works:</b> for a fixed message length the whole double cipher is one fixed permutation, so if the known text has mostly different characters, the attacker can recover that permutation without ever learning the keys.</p>
+      <p><b>Example:</b> plaintext ABCDEF becomes some order such as DBFACE. The positions of A..F reveal the permutation directly.</p></div>
+    <div class="card"><h3>4. Chosen-plaintext attack</h3>
+      <p><b>What:</b> the attacker can choose what gets encrypted. <b>How:</b> encrypt a message of all different characters, e.g. ABCDEFGHIJKLMNOPQRSTUVWXYZ. <b>Why it works:</b> the output order shows the exact permutation for that length, and it can be applied to any other message of the same length.</p></div>
+    <div class="card"><h3>5. Statistical and structural analysis</h3>
+      <p><b>What:</b> using language statistics and the cipher's structure. <b>How:</b> the index of coincidence matches normal language (confirming transposition). Attackers then score candidate rearrangements with letter-pair and word statistics (digraphs and trigraphs) and improve guesses step by step, for example with hill-climbing. Historically, two messages of the same length and key were lined up and solved together (multiple anagramming). <b>Limit:</b> this works best on long messages and needs good scoring; it is not a guaranteed instant break.</p></div>
+  </div>
+
+  <h3 class="mt">Countermeasures</h3>
+  <ul class="list">
+    <li>Use long, unpredictable keys.</li>
+    <li>Avoid repeated or obvious keys and never reuse one key for both passes.</li>
+    <li>Use two independent keys.</li>
+    <li>Limit how many plaintext and ciphertext pairs an attacker can see.</li>
+    <li>For real security, use modern authenticated encryption such as AES-GCM, which hides patterns and detects tampering.</li>
+  </ul>
+</section>
+
+<!-- ============ 8. APPLICATIONS ============ -->
+<section id="applications" class="section">
+  <h2>Real-life applications</h2>
+  <div class="grid cols-2">
+    <div class="card"><h3>Classical military and diplomatic use</h3><p>Historical sources describe double transposition being used for field messages in the World Wars because it could be done by hand without a machine.</p></div>
+    <div class="card"><h3>Historical manual cryptography</h3><p>Pencil-and-paper systems relied on easy-to-remember keywords and simple grids, which suited agents in the field.</p></div>
+    <div class="card"><h3>Cryptography education</h3><p>It is a clear way to teach permutations, keys, matrices and why reversible operations matter.</p></div>
+    <div class="card"><h3>Puzzles and recreational cryptography</h3><p>Transposition puzzles appear in competitions, escape rooms and cipher-solving hobby groups.</p></div>
+  </div>
+  <div class="card warn"><b>Historical vs modern:</b> these are past or educational uses. This cipher is not used to protect modern banking, messaging or any production system. Those use standardized algorithms such as AES and TLS.</div>
+</section>
+
+<!-- ============ 9. PRACTICE ============ -->
+<section id="practice" class="section">
+  <h2>Practice playground</h2>
+  <div class="card">
+    <label for="prChallenge">Sample challenge</label>
+    <select id="prChallenge"></select>
+    <div class="row2">
+      <div><label for="prText">Message</label><input id="prText" type="text" /></div>
+      <div><label for="prKey1">First key</label><input id="prKey1" type="text" /></div>
+      <div><label for="prKey2">Second key</label><input id="prKey2" type="text" /></div>
+    </div>
+    <label for="prGuess">Your predicted ciphertext (dash-based mode, do it by hand first!)</label>
+    <input id="prGuess" type="text" />
+    <div class="btn-row">
+      <button class="btn primary" id="prCheck">Check my answer</button>
+      <button class="btn" id="prReveal">Show correct result</button>
+      <button class="btn ghost" id="prClear">Clear</button>
+    </div>
+    <div id="prError" class="error" role="alert"></div>
+    <div id="prOutput"></div>
+  </div>
+</section>
+
+<!-- ============ 10. QUIZ ============ -->
+<section id="quiz" class="section">
+  <h2>Quiz</h2>
+  <div class="card" id="quizBox"></div>
+</section>
+
+<section id="viva" class="section">
+  <h2>Viva preparation</h2>
+  <p>Tap a question to open the answer. Try to answer it aloud before you read it.</p>
+  <div id="vivaList"></div>
+</section>
+
+<!-- ============ TESTS ============ -->
+<section id="tests" class="section">
+  <h2>Built-in tests</h2>
+  <p>These tests run in your browser. They check key ranking, a hand-calculated answer, the round-trip property decrypt(encrypt(text)) = text, and error handling.</p>
+  <div class="btn-row"><button class="btn primary" id="runTests">Run tests</button></div>
+  <div id="testOutput" class="card"></div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>CipherLab: an educational Information Security project. Not for protecting real data.</p>
+</footer>
+
+<script src="https://unpkg.com/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+<script src="js/cipher.js"></script>
+<script src="js/visualization.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
